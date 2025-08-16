@@ -7,16 +7,30 @@
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
-    "hardhat": "^2.22.18"
+    "hardhat": "^2.26.3"
   },
   "dependencies": {
     "@chainlink/contracts": "^1.2.0",
     "@nomicfoundation/hardhat-verify": "^2.0.11",
-    "@openzeppelin/contracts": "^5.0.2",
+    "@openzeppelin/contracts": "^5.4.0",
     "@openzeppelin/contracts-upgradeable": "^5.0.2",
     "@uniswap/v2-periphery": "^1.1.0-beta.0",
     "@uniswap/v2-sdk": "^4.6.0",
     "dotenv": "^16.4.5",
     "solidity-code-metrics": "^0.0.27"
-  }
+  },
+  "version": "1.0.0",
+  "description": "Launch your own **ERC20 token presale** and run a fully-featured **Ethereum ICO smart contract** with this open-source Solidity implementation. This **token sale smart contract** supports multiple payment options including ETH, USDT, USDC, and DAI, enabling projects to efficiently raise funds during their **cryptocurrency crowdsale**.",
+  "main": "index.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheGlitchOn1000/ERC20-Token-Presale-Smart-Contract.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/TheGlitchOn1000/ERC20-Token-Presale-Smart-Contract/issues"
+  },
+  "homepage": "https://github.com/TheGlitchOn1000/ERC20-Token-Presale-Smart-Contract#readme"
 }

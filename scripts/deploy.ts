@@ -1,75 +1,43 @@
-import { ethers } from 'hardhat';
+import { ethers } from "hardhat";
 
 async function main() {
-  console.log('🚀 Starting deployment...\n');
+	const [deployer] = await ethers.getSigners();
+	console.log("Deployer:", deployer.address);
 
-  // Get deployer account
-  const [deployer] = await ethers.getSigners();
-  console.log(`Deploying contracts with account: ${deployer.address}`);
-  console.log(`Account balance: ${ethers.formatEther(await ethers.provider.getBalance(deployer.address))} ETH\n`);
+	const maxSupply = ethers.parseUnits("1000000000", 18); // 1B CHEESE
 
-  // ===================
-  // 1. Deploy ECT Token
-  // ===================
-  console.log('📄 Deploying ECT token...');
-  const instanceECT = await ethers.deployContract("ECT");
-  await instanceECT.waitForDeployment();
-  const ECT_Address = await instanceECT.getAddress();
-  console.log(`✅ ECT deployed at: ${ECT_Address}\n`);
+	const CheeseToken = await ethers.getContractFactory("CheeseToken");
+	const cheese = await CheeseToken.deploy(maxSupply, deployer.address);
+	await cheese.waitForDeployment();
+	console.log("CheeseToken:", await cheese.getAddress());
 
-  // ======================
-  // 2. Deploy Presale Contract
-  // ======================
-  console.log('🏪 Deploying Presale contract...');
-  
-  // Presale configuration
-  const softcap = ethers.parseUnits("300000", 6);
-  const hardcap = ethers.parseUnits("1020000", 6);
-  const presaleStartTimeInMilliSeconds = new Date(Date.now() + 15* 60 * 1000); // 15 mins later from now
-  const presaleStartTime = Math.floor(presaleStartTimeInMilliSeconds.getTime() / 1000);
-  const presaleDuration = 24 * 3600 * 30;  // 30 days
-  const presaleTokenPercent = 10;
+	const now = Math.floor(Date.now() / 1000);
+	const startTime = now + 60; // starts in 1 min
+	const endTime = startTime + 7 * 24 * 60 * 60; // 7 days
+	const tokensPerEth = ethers.parseUnits("10000", 0); // 10,000 CHEESE per ETH
+	const softCapWei = ethers.parseEther("10");
+	const hardCapWei = ethers.parseEther("100");
 
-  console.log('Presale Parameters:');
-  console.log(`- Softcap: 300,000 tokens`);
-  console.log(`- Hardcap: 1,020,000 tokens`);
-  console.log(`- Start time: ${presaleStartTimeInMilliSeconds.toISOString()}`);
-  console.log(`- Duration: 30 days`);
-  console.log(`- Token percent: 10%`);
-  console.log(`- ECT address: ${ECT_Address}\n`);
+	const CheesePresale = await ethers.getContractFactory("CheesePresale");
+	const presale = await CheesePresale.deploy(
+		deployer.address,
+		await cheese.getAddress(),
+		tokensPerEth,
+		softCapWei,
+		hardCapWei,
+		startTime,
+		endTime
+	);
+	await presale.waitForDeployment();
+	console.log("CheesePresale:", await presale.getAddress());
 
-  const instancePresale = await ethers.deployContract("Presale", [
-    softcap, 
-    hardcap, 
-    presaleStartTime, 
-    presaleDuration, 
-    ECT_Address, 
-    presaleTokenPercent
-  ]);
-  
-  await instancePresale.waitForDeployment();
-  const Presale_Address = await instancePresale.getAddress();
-  console.log(`✅ Presale deployed at: ${Presale_Address}\n`);
-
-  // ===================
-  // 3. Deployment Summary
-  // ===================
-  console.log('🎉 DEPLOYMENT COMPLETED!');
-  console.log('========================');
-  console.log(`📄 ECT Token: ${ECT_Address}`);
-  console.log(`🏪 Presale: ${Presale_Address}`);
-  console.log(`👤 Deployer: ${deployer.address}`);
-  console.log(`⏰ Start Time: ${presaleStartTime} (${presaleStartTimeInMilliSeconds.toISOString()})`);
-  console.log('\n📋 Next Steps:');
-  console.log('1. Verify contracts on Etherscan');
-  console.log('2. Set up any required permissions');
-  console.log('3. Test the presale functionality');
+	// Transfer token ownership to presale so it can mint on claim
+	const tx = await cheese.transferOwnership(await presale.getAddress());
+	await tx.wait();
+	console.log("Transferred token ownership to presale");
 }
 
-// Execute deployment
-main()
-  .then(() => process.exit(0))
-  .catch(error => {
-    console.error('❌ Deployment failed:', error);
-    process.exitCode = 1;
-  });
+main().catch((e) => {
+	console.error(e);
+	process.exit(1);
+});
